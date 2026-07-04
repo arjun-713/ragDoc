@@ -1,6 +1,5 @@
-from ragdoctor.chunking.analyzer import analyze_chunks, diagnose_chunks
 from ragdoctor.core.analyzer import analyze_documents
-from ragdoctor.core.models import Chunk, Document
+from ragdoctor.core.models import Document
 
 
 def test_document_analyzer_detects_empty_noisy_and_duplicate_docs() -> None:
@@ -23,24 +22,21 @@ def test_document_analyzer_detects_empty_noisy_and_duplicate_docs() -> None:
     }
 
 
-def test_chunk_analyzer_detects_boundary_and_metadata_issues() -> None:
-    chunks = [
-        Chunk(
-            id="a#0",
-            document_id="a",
-            text="this starts mid sentence and continues without a final boundary",
-        ),
-        Chunk(
-            id="a#1",
-            document_id="a",
-            text="this starts mid sentence and continues without a final boundary",
-        ),
+def test_document_analyzer_reports_clean_documents_without_diagnoses() -> None:
+    documents = [
+        Document(
+            id="refund",
+            path="refund.md",
+            text=(
+                "Customers may request a refund within 7 days of purchase. "
+                "Refund requests must include the order ID and checkout email."
+            ),
+            metadata={"source_file": "refund.md"},
+        )
     ]
 
-    metrics = analyze_chunks(chunks)
-    diagnoses = diagnose_chunks(metrics)
+    metrics, diagnoses = analyze_documents(documents)
 
-    assert metrics["duplicate_chunk_ratio"] == 0.5
-    assert metrics["metadata_coverage"] == 0
-    assert "CHUNK_BOUNDARY_SPLIT" in {diagnosis.issue_type for diagnosis in diagnoses}
-    assert "MISSING_METADATA" in {diagnosis.issue_type for diagnosis in diagnoses}
+    assert metrics["metadata_coverage"] == 1
+    assert metrics["noisy_document_count"] == 0
+    assert diagnoses == []

@@ -1,0 +1,4 @@
+# Refund Policy
+
+Customers may request a refund within 7 days of purchase.
+

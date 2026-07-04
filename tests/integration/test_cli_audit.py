@@ -18,10 +18,12 @@ def test_audit_command_prints_basic_report() -> None:
 
     assert result.exit_code == 0
     assert "RAGDoctor Report" in result.output
-    assert "Documents loaded" in result.output
-    assert "Chunks created" in result.output
-    assert "Document statistics" in result.output
-    assert "Retrieval statistics" in result.output
+    assert "Overall health" in result.output
+    assert "Document quality" in result.output
+    assert "Chunk quality" in result.output
+    assert "Retrieval" in result.output
+    assert "Diagnoses" in result.output
+    assert "Recommendations" in result.output
     assert "hit_at_5" in result.output
     assert "chunk_count" in result.output
 
@@ -46,3 +48,38 @@ def test_audit_command_writes_json_report(tmp_path) -> None:
     assert output_path.exists()
     assert "JSON report written" in result.output
     assert '"overall_score"' in output_path.read_text(encoding="utf-8")
+
+
+def test_audit_command_handles_missing_docs_path() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(
+        app,
+        [
+            "audit",
+            "tests/fixtures/missing-docs",
+            "--questions",
+            "tests/fixtures/questions.json",
+        ],
+    )
+
+    assert result.exit_code != 0
+    assert "Invalid value" in result.output
+
+
+def test_audit_command_handles_invalid_questions_json(tmp_path) -> None:
+    runner = CliRunner()
+    questions_path = tmp_path / "questions.json"
+    questions_path.write_text("{bad json", encoding="utf-8")
+
+    result = runner.invoke(
+        app,
+        [
+            "audit",
+            "tests/fixtures/docs",
+            "--questions",
+            str(questions_path),
+        ],
+    )
+
+    assert result.exit_code != 0

@@ -22,10 +22,11 @@ def render_terminal_report(report: AuditReport) -> None:
     else:
         console.print("[bold]Main issue:[/bold] No deterministic issues detected")
 
-    _print_metrics_table(console, "Document statistics", document_metrics)
-    _print_metrics_table(console, "Chunk statistics", chunk_metrics)
-    _print_metrics_table(console, "Retrieval statistics", retrieval_metrics)
+    _print_metrics_table(console, "Document quality", document_metrics)
+    _print_metrics_table(console, "Chunk quality", chunk_metrics)
+    _print_metrics_table(console, "Retrieval", retrieval_metrics)
 
+    console.print("[bold]Diagnoses[/bold]")
     if report.diagnoses:
         diagnosis_table = Table(title="Diagnoses")
         diagnosis_table.add_column("Issue", style="bold")
@@ -40,8 +41,10 @@ def render_terminal_report(report: AuditReport) -> None:
             )
 
         console.print(diagnosis_table)
+    else:
+        console.print("No deterministic diagnoses.")
 
-    console.print("[bold]Recommended next steps:[/bold]")
+    console.print("[bold]Recommendations:[/bold]")
     for index, recommendation in enumerate(report.recommendations, start=1):
         console.print(f"{index}. {recommendation}")
 

@@ -56,3 +56,56 @@ def test_retrieval_analyzer_flags_missing_expected_evidence() -> None:
     assert metrics["hit_at_5"] == 0
     assert metrics["expected_evidence_found_in_corpus"] == 0
     assert diagnoses[0].issue_type == "VERSION_DRIFT"
+
+
+def test_retrieval_analyzer_flags_expected_evidence_not_retrieved() -> None:
+    chunks = [
+        Chunk(
+            id="refund.md#0",
+            document_id="refund.md",
+            text="Customers may request reimbursement within seven days of purchase.",
+        )
+    ]
+    questions = [
+        EvalQuestion(
+            id="q1",
+            question="cancellation window",
+            expected_evidence="Customers may request reimbursement within seven days of purchase.",
+        )
+    ]
+
+    metrics, diagnoses, _ = analyze_retrieval(questions, chunks)
+
+    assert metrics["retrieval_miss_count"] == 1
+    assert diagnoses[0].issue_type == "RETRIEVAL_MISS"
+
+
+def test_retrieval_analyzer_flags_expected_evidence_below_top_k() -> None:
+    chunks = [
+        Chunk(
+            id=f"distractor#{index}",
+            document_id="distractor",
+            text="refund policy period deadline process " * 3,
+        )
+        for index in range(6)
+    ]
+    chunks.append(
+        Chunk(
+            id="refund.md#0",
+            document_id="refund.md",
+            text="The refund is available within 7 days of purchase.",
+        )
+    )
+    questions = [
+        EvalQuestion(
+            id="q1",
+            question="refund policy period deadline process",
+            expected_evidence="The refund is available within 7 days of purchase.",
+        )
+    ]
+
+    metrics, diagnoses, _ = analyze_retrieval(questions, chunks, top_k=5)
+
+    assert metrics["hit_at_5"] == 0
+    assert metrics["retrieval_miss_count"] == 1
+    assert diagnoses[0].issue_type == "LOW_RETRIEVAL_DEPTH"
