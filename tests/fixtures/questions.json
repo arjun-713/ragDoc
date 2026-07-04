@@ -1,0 +1,10 @@
+[
+  {
+    "id": "q1",
+    "question": "What is the refund period?",
+    "expected_answer": "Customers can request a refund within 7 days.",
+    "expected_sources": ["refund_policy.md"],
+    "expected_evidence": "Customers may request a refund within 7 days of purchase."
+  }
+]
+

@@ -1,0 +1,32 @@
+# RAGDoctor
+
+RAGDoctor is a local-first CLI for debugging broken RAG pipelines.
+
+It is not a RAG framework, tracing platform, or dashboard. The first goal is a command that tells a developer what is failing and what to change first.
+
+```bash
+ragdoctor audit ./docs --questions eval.json
+```
+
+## Current MVP
+
+The initial scaffold supports:
+
+- loading `.txt` and `.md` documents
+- simple deterministic chunking
+- chunk statistics
+- a Rich terminal report
+
+Run the fixture audit:
+
+```bash
+pip install -e ".[dev]"
+ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
+```
+
+Or run through Python:
+
+```bash
+python -m ragdoctor.cli audit tests/fixtures/docs --questions tests/fixtures/questions.json
+```
+

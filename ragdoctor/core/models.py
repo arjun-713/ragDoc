@@ -1,0 +1,54 @@
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class AuditConfig(BaseModel):
+    docs_path: Path
+    questions_path: Path
+    chunk_size: int = 800
+    chunk_overlap: int = 100
+
+
+class Document(BaseModel):
+    id: str
+    path: str
+    text: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class Chunk(BaseModel):
+    id: str
+    document_id: str
+    text: str
+    start_char: int | None = None
+    end_char: int | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class EvalQuestion(BaseModel):
+    id: str
+    question: str
+    expected_answer: str | None = None
+    expected_sources: list[str] = Field(default_factory=list)
+    expected_evidence: str | None = None
+
+
+class Diagnosis(BaseModel):
+    question_id: str | None = None
+    issue_type: str
+    severity: str
+    evidence: list[str] = Field(default_factory=list)
+    recommendation: str
+
+
+class AuditReport(BaseModel):
+    overall_score: float
+    documents: list[Document] = Field(default_factory=list)
+    chunks: list[Chunk] = Field(default_factory=list)
+    questions: list[EvalQuestion] = Field(default_factory=list)
+    diagnoses: list[Diagnosis] = Field(default_factory=list)
+    metrics: dict[str, Any] = Field(default_factory=dict)
+    recommendations: list[str] = Field(default_factory=list)
+
