@@ -14,11 +14,23 @@ Acceptance:
 ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 ```
 
+## Implemented Deterministic Checks
+
+- empty documents
+- very short documents
+- duplicate documents
+- noisy extraction signal
+- document metadata coverage
+- chunk size statistics
+- duplicate chunks
+- chunk metadata coverage
+- likely mid-sentence chunk boundaries
+
 ## Next Milestones
 
-1. Document and chunk quality checks
-2. BM25 retrieval benchmark
-3. Rule-based diagnosis engine
+1. BM25 retrieval benchmark
+2. Expected evidence matching
+3. Rule-based retrieval diagnosis
 4. JSON report output
 5. Optional AI judge
 
@@ -39,4 +51,3 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - `CITATION_MISMATCH`
 - `VERSION_DRIFT`
 - `UNKNOWN`
-

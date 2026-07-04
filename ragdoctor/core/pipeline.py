@@ -1,7 +1,8 @@
 import json
 
-from ragdoctor.chunking.analyzer import analyze_chunks
+from ragdoctor.chunking.analyzer import analyze_chunks, diagnose_chunks
 from ragdoctor.chunking.simple_chunker import SimpleChunker
+from ragdoctor.core.analyzer import analyze_documents, summarize_issue_counts
 from ragdoctor.core.models import AuditConfig, AuditReport, EvalQuestion
 from ragdoctor.loaders import load_documents
 
@@ -11,17 +12,25 @@ def run_audit(config: AuditConfig) -> AuditReport:
     questions = _load_questions(config)
     chunker = SimpleChunker(chunk_size=config.chunk_size, overlap=config.chunk_overlap)
     chunks = chunker.chunk_documents(documents)
+    document_metrics, document_diagnoses = analyze_documents(documents)
     chunk_metrics = analyze_chunks(chunks)
+    chunk_diagnoses = diagnose_chunks(chunk_metrics)
+    diagnoses = document_diagnoses + chunk_diagnoses
 
-    score = _score_from_metrics(chunk_metrics)
-    recommendations = _recommend_from_metrics(chunk_metrics)
+    score = _score_from_diagnoses(diagnoses)
+    recommendations = _recommend_from_diagnoses(diagnoses)
 
     return AuditReport(
         overall_score=score,
         documents=documents,
         chunks=chunks,
         questions=questions,
-        metrics={"chunks": chunk_metrics},
+        diagnoses=diagnoses,
+        metrics={
+            "documents": document_metrics,
+            "chunks": chunk_metrics,
+            "issue_counts": summarize_issue_counts(diagnoses),
+        },
         recommendations=recommendations,
     )
 
@@ -33,25 +42,19 @@ def _load_questions(config: AuditConfig) -> list[EvalQuestion]:
     return [EvalQuestion.model_validate(question) for question in raw_questions]
 
 
-def _score_from_metrics(metrics: dict[str, float | int]) -> float:
+def _score_from_diagnoses(diagnoses: list) -> float:
     score = 100.0
-    if metrics["empty_chunk_count"]:
-        score -= 20
-    if metrics["average_chunk_chars"] > 5000:
-        score -= 15
-    if metrics["duplicate_chunk_ratio"] > 0:
-        score -= min(25, metrics["duplicate_chunk_ratio"] * 100)
+    severity_penalties = {"high": 25, "medium": 12, "low": 6}
+    for diagnosis in diagnoses:
+        score -= severity_penalties.get(diagnosis.severity, 8)
     return max(0.0, round(score, 1))
 
 
-def _recommend_from_metrics(metrics: dict[str, float | int]) -> list[str]:
+def _recommend_from_diagnoses(diagnoses: list) -> list[str]:
     recommendations: list[str] = []
-    if metrics["average_chunk_chars"] > 5000:
-        recommendations.append("Reduce chunk size before adding retrieval experiments.")
-    if metrics["duplicate_chunk_ratio"] > 0:
-        recommendations.append("Remove or deduplicate repeated chunks before indexing.")
-    if metrics["metadata_coverage"] < 1:
-        recommendations.append("Keep source metadata on every chunk.")
+    for diagnosis in diagnoses:
+        if diagnosis.recommendation not in recommendations:
+            recommendations.append(diagnosis.recommendation)
     if not recommendations:
         recommendations.append("Next step: add BM25 retrieval benchmarking.")
     return recommendations

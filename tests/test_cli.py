@@ -20,5 +20,5 @@ def test_audit_command_prints_basic_report() -> None:
     assert "RAGDoctor Report" in result.output
     assert "Documents loaded" in result.output
     assert "Chunks created" in result.output
+    assert "Document statistics" in result.output
     assert "chunk_count" in result.output
-
