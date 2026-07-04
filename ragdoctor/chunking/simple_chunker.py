@@ -28,7 +28,7 @@ class SimpleChunker:
         index = 0
         step = self.chunk_size - self.overlap
 
-        while start < len(text):
+        while start < len(text):  # pragma: no branch
             end = min(start + self.chunk_size, len(text))
             chunk_text = text[start:end].strip()
             if chunk_text:

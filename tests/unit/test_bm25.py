@@ -21,3 +21,12 @@ def test_bm25_finds_correct_evidence_chunk() -> None:
     assert results[0].chunk_id == "refund#0"
     assert results[0].rank == 1
     assert results[0].score > 0
+
+
+def test_bm25_handles_empty_chunks_and_queries() -> None:
+    chunks = [Chunk(id="empty#0", document_id="empty", text="")]
+
+    retriever = BM25Retriever(chunks)
+
+    assert retriever.search("q1", "refund", top_k=1) == []
+    assert BM25Retriever([]).search("q1", "refund", top_k=1) == []

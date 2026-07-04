@@ -49,5 +49,5 @@ def audit(
         typer.echo(f"JSON report written to {output}")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     app()

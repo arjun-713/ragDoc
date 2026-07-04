@@ -1,5 +1,13 @@
-from ragdoctor.chunking.analyzer import analyze_chunks, diagnose_chunks
-from ragdoctor.core.models import Chunk
+import pytest
+
+from ragdoctor.chunking.analyzer import (
+    _ends_mid_sentence,
+    _starts_mid_sentence,
+    analyze_chunks,
+    diagnose_chunks,
+)
+from ragdoctor.chunking.simple_chunker import SimpleChunker
+from ragdoctor.core.models import Chunk, Document
 
 
 def test_chunk_analyzer_detects_boundary_duplicate_and_metadata_issues() -> None:
@@ -59,3 +67,51 @@ def test_chunk_analyzer_detects_no_chunks() -> None:
     diagnoses = diagnose_chunks(analyze_chunks([]))
 
     assert diagnoses[0].issue_type == "DOCUMENT_EXTRACTION_FAILURE"
+
+
+@pytest.mark.parametrize(
+    ("chunk_size", "overlap", "message"),
+    [
+        (0, 0, "chunk_size must be positive"),
+        (100, -1, "overlap cannot be negative"),
+        (100, 100, "overlap must be smaller than chunk_size"),
+    ],
+)
+def test_simple_chunker_rejects_invalid_settings(
+    chunk_size: int,
+    overlap: int,
+    message: str,
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        SimpleChunker(chunk_size=chunk_size, overlap=overlap)
+
+
+def test_simple_chunker_handles_empty_and_overlapping_documents() -> None:
+    chunker = SimpleChunker(chunk_size=10, overlap=2)
+
+    assert chunker.chunk_document(Document(id="empty", path="empty.md", text="")) == []
+
+    chunks = chunker.chunk_document(
+        Document(
+            id="doc",
+            path="doc.md",
+            text="abcdefghijklmnopqrstuvwxyz",
+            metadata={"source_file": "doc.md"},
+        )
+    )
+
+    assert [chunk.start_char for chunk in chunks] == [0, 8, 16]
+    assert chunks[-1].end_char == 26
+
+
+def test_simple_chunker_skips_blank_chunk_windows() -> None:
+    chunks = SimpleChunker(chunk_size=2, overlap=0).chunk_document(
+        Document(id="doc", path="doc.md", text="a   b")
+    )
+
+    assert [chunk.text for chunk in chunks] == ["a", "b"]
+
+
+def test_sentence_boundary_helpers_handle_blank_text() -> None:
+    assert _starts_mid_sentence("   ") is False
+    assert _ends_mid_sentence("   ") is False

@@ -83,3 +83,7 @@ def test_audit_command_handles_invalid_questions_json(tmp_path) -> None:
     )
 
     assert result.exit_code != 0
+
+
+def test_cli_module_main_callback_is_registered() -> None:
+    assert app.registered_callback is not None

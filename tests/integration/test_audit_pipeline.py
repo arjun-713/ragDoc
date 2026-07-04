@@ -32,3 +32,16 @@ def test_audit_pipeline_rejects_invalid_questions_json(tmp_path) -> None:
                 questions_path=questions_path,
             )
         )
+
+
+def test_audit_pipeline_rejects_questions_json_object(tmp_path) -> None:
+    questions_path = tmp_path / "questions.json"
+    questions_path.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="questions file must contain a JSON list"):
+        run_audit(
+            AuditConfig(
+                docs_path=Path("tests/fixtures/docs"),
+                questions_path=questions_path,
+            )
+        )

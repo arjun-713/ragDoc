@@ -40,3 +40,19 @@ def test_document_analyzer_reports_clean_documents_without_diagnoses() -> None:
     assert metrics["metadata_coverage"] == 1
     assert metrics["noisy_document_count"] == 0
     assert diagnoses == []
+
+
+def test_document_analyzer_handles_no_documents() -> None:
+    metrics, diagnoses = analyze_documents([])
+
+    assert metrics == {
+        "document_count": 0,
+        "empty_document_count": 0,
+        "short_document_count": 0,
+        "duplicate_document_ratio": 0,
+        "noisy_document_count": 0,
+        "average_document_chars": 0,
+        "metadata_coverage": 0,
+    }
+    assert len(diagnoses) == 1
+    assert diagnoses[0].issue_type == "MISSING_METADATA"
