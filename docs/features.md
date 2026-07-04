@@ -30,6 +30,7 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - hit@k and MRR
 - retrieval miss and version drift diagnosis
 - JSON report output
+- docs-only inspection with `inspect-docs`
 
 ## Next Milestones
 

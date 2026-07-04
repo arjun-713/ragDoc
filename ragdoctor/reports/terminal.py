@@ -7,11 +7,25 @@ from ragdoctor.core.models import AuditReport
 
 def render_terminal_report(report: AuditReport) -> None:
     console = Console()
+    _render_report(console, "RAGDoctor Report", report, include_retrieval=True)
+
+
+def render_inspect_docs_report(report: AuditReport) -> None:
+    console = Console()
+    _render_report(console, "RAGDoctor Document Inspection", report, include_retrieval=False)
+
+
+def _render_report(
+    console: Console,
+    title: str,
+    report: AuditReport,
+    include_retrieval: bool,
+) -> None:
     document_metrics = report.metrics.get("documents", {})
     chunk_metrics = report.metrics.get("chunks", {})
     retrieval_metrics = report.metrics.get("retrieval", {})
 
-    console.print(Panel.fit("[bold]RAGDoctor Report[/bold]", border_style="cyan"))
+    console.print(Panel.fit(f"[bold]{title}[/bold]", border_style="cyan"))
     console.print(f"[bold]Overall health:[/bold] {report.overall_score}/100")
     console.print(f"[bold]Documents loaded:[/bold] {len(report.documents)}")
     console.print(f"[bold]Chunks created:[/bold] {len(report.chunks)}")
@@ -24,7 +38,8 @@ def render_terminal_report(report: AuditReport) -> None:
 
     _print_metrics_table(console, "Document quality", document_metrics)
     _print_metrics_table(console, "Chunk quality", chunk_metrics)
-    _print_metrics_table(console, "Retrieval", retrieval_metrics)
+    if include_retrieval:
+        _print_metrics_table(console, "Retrieval", retrieval_metrics)
 
     console.print("[bold]Diagnoses[/bold]")
     if report.diagnoses:

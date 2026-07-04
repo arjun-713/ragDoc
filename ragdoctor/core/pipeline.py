@@ -39,6 +39,32 @@ def run_audit(config: AuditConfig) -> AuditReport:
     )
 
 
+def run_inspect_docs(config: AuditConfig) -> AuditReport:
+    documents = load_documents(config.docs_path)
+    chunker = SimpleChunker(chunk_size=config.chunk_size, overlap=config.chunk_overlap)
+    chunks = chunker.chunk_documents(documents)
+    document_metrics, document_diagnoses = analyze_documents(documents)
+    chunk_metrics = analyze_chunks(chunks)
+    chunk_diagnoses = diagnose_chunks(chunk_metrics)
+    diagnoses = document_diagnoses + chunk_diagnoses
+
+    score = _score_from_diagnoses(diagnoses)
+    recommendations = _recommend_from_diagnoses(diagnoses)
+
+    return AuditReport(
+        overall_score=score,
+        documents=documents,
+        chunks=chunks,
+        diagnoses=diagnoses,
+        metrics={
+            "documents": document_metrics,
+            "chunks": chunk_metrics,
+            "issue_counts": summarize_issue_counts(diagnoses),
+        },
+        recommendations=recommendations,
+    )
+
+
 def _load_questions(config: AuditConfig) -> list[EvalQuestion]:
     raw_questions = json.loads(config.questions_path.read_text(encoding="utf-8"))
     if not isinstance(raw_questions, list):

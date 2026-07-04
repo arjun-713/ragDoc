@@ -32,6 +32,12 @@ Write a JSON report:
 ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json --output report.json
 ```
 
+Inspect document and chunk quality before you have eval questions:
+
+```bash
+ragdoctor inspect-docs tests/fixtures/docs
+```
+
 Or run through Python:
 
 ```bash

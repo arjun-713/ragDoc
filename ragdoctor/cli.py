@@ -4,9 +4,9 @@ from typing import Annotated
 import typer
 
 from ragdoctor.core.models import AuditConfig
-from ragdoctor.core.pipeline import run_audit
+from ragdoctor.core.pipeline import run_audit, run_inspect_docs
 from ragdoctor.reports.json_report import write_json_report
-from ragdoctor.reports.terminal import render_terminal_report
+from ragdoctor.reports.terminal import render_inspect_docs_report, render_terminal_report
 
 app = typer.Typer(help="Local-first diagnosis CLI for RAG pipelines.")
 
@@ -44,6 +44,28 @@ def audit(
     config = AuditConfig(docs_path=docs_path, questions_path=questions)
     report = run_audit(config)
     render_terminal_report(report)
+    if output is not None:
+        write_json_report(report, output)
+        typer.echo(f"JSON report written to {output}")
+
+
+@app.command("inspect-docs")
+def inspect_docs(
+    docs_path: Annotated[Path, typer.Argument(exists=True, file_okay=False, readable=True)],
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            dir_okay=False,
+            help="Optional path for a JSON document inspection report.",
+        ),
+    ] = None,
+) -> None:
+    """Inspect document and chunk quality without eval questions."""
+    config = AuditConfig(docs_path=docs_path, questions_path=Path(""))
+    report = run_inspect_docs(config)
+    render_inspect_docs_report(report)
     if output is not None:
         write_json_report(report, output)
         typer.echo(f"JSON report written to {output}")
