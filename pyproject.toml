@@ -16,7 +16,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+  "coverage>=7.6",
+  "mypy>=1.10",
   "pytest>=8.2",
+  "pytest-cov>=5.0",
   "ruff>=0.5",
 ]
 
@@ -25,8 +28,39 @@ ragdoctor = "ragdoctor.cli:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-q"
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
 
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "SIM",
+]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.coverage.run]
+source = ["ragdoctor"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

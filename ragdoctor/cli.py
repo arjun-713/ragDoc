@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -17,23 +18,27 @@ def main() -> None:
 
 @app.command()
 def audit(
-    docs_path: Path = typer.Argument(..., exists=True, file_okay=False, readable=True),
-    questions: Path = typer.Option(
-        ...,
-        "--questions",
-        "-q",
-        exists=True,
-        dir_okay=False,
-        readable=True,
-        help="Path to eval questions JSON.",
-    ),
-    output: Path | None = typer.Option(
-        None,
-        "--output",
-        "-o",
-        dir_okay=False,
-        help="Optional path for a JSON audit report.",
-    ),
+    docs_path: Annotated[Path, typer.Argument(exists=True, file_okay=False, readable=True)],
+    questions: Annotated[
+        Path,
+        typer.Option(
+            "--questions",
+            "-q",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+            help="Path to eval questions JSON.",
+        ),
+    ],
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            dir_okay=False,
+            help="Optional path for a JSON audit report.",
+        ),
+    ] = None,
 ) -> None:
     """Audit a document folder against eval questions."""
     config = AuditConfig(docs_path=docs_path, questions_path=questions)

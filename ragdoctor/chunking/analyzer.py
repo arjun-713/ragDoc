@@ -88,7 +88,9 @@ def diagnose_chunks(metrics: dict[str, float | int]) -> list[Diagnosis]:
                     "Chunk size variance is high: "
                     f"median={metrics['median_chunk_chars']}, p95={metrics['p95_chunk_chars']}."
                 ],
-                recommendation="Use structure-aware chunking so long sections do not dominate retrieval.",
+                recommendation=(
+                    "Use structure-aware chunking so long sections do not dominate retrieval."
+                ),
             )
         )
 
@@ -107,8 +109,12 @@ def diagnose_chunks(metrics: dict[str, float | int]) -> list[Diagnosis]:
             Diagnosis(
                 issue_type="MISSING_METADATA",
                 severity="medium",
-                evidence=[f"Only {metrics['metadata_coverage']:.1%} of chunks have source metadata."],
-                recommendation="Add source_file, page_number, heading, and document_version metadata.",
+                evidence=[
+                    f"Only {metrics['metadata_coverage']:.1%} of chunks have source metadata."
+                ],
+                recommendation=(
+                    "Add source_file, page_number, heading, and document_version metadata."
+                ),
             )
         )
 

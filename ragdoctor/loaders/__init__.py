@@ -22,4 +22,3 @@ def load_documents(path: Path) -> list[Document]:
 
 
 __all__ = ["load_documents"]
-

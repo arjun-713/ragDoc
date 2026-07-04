@@ -100,7 +100,10 @@ def _diagnose_question(
                     f"Expected evidence exists in chunk {expected_chunk_id}.",
                     "BM25 did not retrieve that chunk in the top 20.",
                 ],
-                recommendation="Check chunking, query wording, and whether the evidence is split away from keywords.",
+                recommendation=(
+                    "Check chunking, query wording, and whether the evidence is split away from "
+                    "keywords."
+                ),
             )
         ]
 

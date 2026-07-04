@@ -48,4 +48,3 @@ class SimpleChunker:
             index += 1
 
         return chunks
-

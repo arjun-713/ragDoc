@@ -12,4 +12,3 @@ class TextLoader:
             text=text,
             metadata={"source_file": path.name, "suffix": path.suffix.lower()},
         )
-

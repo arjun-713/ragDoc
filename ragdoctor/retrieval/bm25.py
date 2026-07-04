@@ -44,8 +44,7 @@ class BM25Retriever:
     def search(self, question_id: str, query: str, top_k: int = 10) -> list[RetrievalResult]:
         query_terms = _tokenize(query)
         scored = [
-            (chunk, self._score(query_terms, index))
-            for index, chunk in enumerate(self.chunks)
+            (chunk, self._score(query_terms, index)) for index, chunk in enumerate(self.chunks)
         ]
         ranked = sorted(scored, key=lambda item: item[1], reverse=True)
 
