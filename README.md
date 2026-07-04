@@ -26,6 +26,12 @@ pip install -e ".[dev]"
 ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 ```
 
+Write a JSON report:
+
+```bash
+ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json --output report.json
+```
+
 Or run through Python:
 
 ```bash

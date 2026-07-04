@@ -60,5 +60,5 @@ def _recommend_from_diagnoses(diagnoses: list) -> list[str]:
         if diagnosis.recommendation not in recommendations:
             recommendations.append(diagnosis.recommendation)
     if not recommendations:
-        recommendations.append("Next step: add JSON report output for CI usage.")
+        recommendations.append("Next step: add PDF loading and heading-aware chunking.")
     return recommendations

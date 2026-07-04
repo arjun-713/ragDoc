@@ -29,14 +29,14 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - expected evidence location
 - hit@k and MRR
 - retrieval miss and version drift diagnosis
+- JSON report output
 
 ## Next Milestones
 
-1. JSON report output
-2. PDF loading
-3. Heading-aware chunking
-4. Dense retrieval comparison
-5. Optional AI judge
+1. PDF loading
+2. Heading-aware chunking
+3. Dense retrieval comparison
+4. Optional AI judge
 
 ## Failure Types
 
