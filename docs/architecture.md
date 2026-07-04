@@ -27,5 +27,4 @@ ragdoctor/
   reports/
 ```
 
-The current scaffold implements only the first deterministic slice.
-
+The current scaffold implements loading, simple chunking, document/chunk analysis, local BM25 retrieval, expected evidence matching, and terminal reporting.

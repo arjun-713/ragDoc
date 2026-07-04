@@ -9,6 +9,7 @@ def render_terminal_report(report: AuditReport) -> None:
     console = Console()
     document_metrics = report.metrics.get("documents", {})
     chunk_metrics = report.metrics.get("chunks", {})
+    retrieval_metrics = report.metrics.get("retrieval", {})
 
     console.print(Panel.fit("[bold]RAGDoctor Report[/bold]", border_style="cyan"))
     console.print(f"[bold]Overall health:[/bold] {report.overall_score}/100")
@@ -23,6 +24,7 @@ def render_terminal_report(report: AuditReport) -> None:
 
     _print_metrics_table(console, "Document statistics", document_metrics)
     _print_metrics_table(console, "Chunk statistics", chunk_metrics)
+    _print_metrics_table(console, "Retrieval statistics", retrieval_metrics)
 
     if report.diagnoses:
         diagnosis_table = Table(title="Diagnoses")

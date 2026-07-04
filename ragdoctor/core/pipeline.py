@@ -5,6 +5,7 @@ from ragdoctor.chunking.simple_chunker import SimpleChunker
 from ragdoctor.core.analyzer import analyze_documents, summarize_issue_counts
 from ragdoctor.core.models import AuditConfig, AuditReport, EvalQuestion
 from ragdoctor.loaders import load_documents
+from ragdoctor.retrieval.analyzer import analyze_retrieval
 
 
 def run_audit(config: AuditConfig) -> AuditReport:
@@ -15,7 +16,8 @@ def run_audit(config: AuditConfig) -> AuditReport:
     document_metrics, document_diagnoses = analyze_documents(documents)
     chunk_metrics = analyze_chunks(chunks)
     chunk_diagnoses = diagnose_chunks(chunk_metrics)
-    diagnoses = document_diagnoses + chunk_diagnoses
+    retrieval_metrics, retrieval_diagnoses, retrieval_results = analyze_retrieval(questions, chunks)
+    diagnoses = document_diagnoses + chunk_diagnoses + retrieval_diagnoses
 
     score = _score_from_diagnoses(diagnoses)
     recommendations = _recommend_from_diagnoses(diagnoses)
@@ -25,10 +27,12 @@ def run_audit(config: AuditConfig) -> AuditReport:
         documents=documents,
         chunks=chunks,
         questions=questions,
+        retrieval_results=retrieval_results,
         diagnoses=diagnoses,
         metrics={
             "documents": document_metrics,
             "chunks": chunk_metrics,
+            "retrieval": retrieval_metrics,
             "issue_counts": summarize_issue_counts(diagnoses),
         },
         recommendations=recommendations,
@@ -56,5 +60,5 @@ def _recommend_from_diagnoses(diagnoses: list) -> list[str]:
         if diagnosis.recommendation not in recommendations:
             recommendations.append(diagnosis.recommendation)
     if not recommendations:
-        recommendations.append("Next step: add BM25 retrieval benchmarking.")
+        recommendations.append("Next step: add JSON report output for CI usage.")
     return recommendations

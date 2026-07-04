@@ -14,7 +14,9 @@ The initial scaffold supports:
 
 - loading `.txt` and `.md` documents
 - simple deterministic chunking
-- chunk statistics
+- document and chunk quality analysis
+- local BM25 retrieval benchmarking
+- expected evidence matching
 - a Rich terminal report
 
 Run the fixture audit:
@@ -29,4 +31,3 @@ Or run through Python:
 ```bash
 python -m ragdoctor.cli audit tests/fixtures/docs --questions tests/fixtures/questions.json
 ```
-

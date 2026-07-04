@@ -21,4 +21,6 @@ def test_audit_command_prints_basic_report() -> None:
     assert "Documents loaded" in result.output
     assert "Chunks created" in result.output
     assert "Document statistics" in result.output
+    assert "Retrieval statistics" in result.output
+    assert "hit_at_5" in result.output
     assert "chunk_count" in result.output

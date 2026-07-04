@@ -25,13 +25,17 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - duplicate chunks
 - chunk metadata coverage
 - likely mid-sentence chunk boundaries
+- BM25 retrieval scoring
+- expected evidence location
+- hit@k and MRR
+- retrieval miss and version drift diagnosis
 
 ## Next Milestones
 
-1. BM25 retrieval benchmark
-2. Expected evidence matching
-3. Rule-based retrieval diagnosis
-4. JSON report output
+1. JSON report output
+2. PDF loading
+3. Heading-aware chunking
+4. Dense retrieval comparison
 5. Optional AI judge
 
 ## Failure Types

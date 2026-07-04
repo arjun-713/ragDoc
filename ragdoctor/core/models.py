@@ -43,12 +43,22 @@ class Diagnosis(BaseModel):
     recommendation: str
 
 
+class RetrievalResult(BaseModel):
+    question_id: str
+    retriever_name: str
+    chunk_id: str
+    rank: int
+    score: float
+    chunk_text: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
 class AuditReport(BaseModel):
     overall_score: float
     documents: list[Document] = Field(default_factory=list)
     chunks: list[Chunk] = Field(default_factory=list)
     questions: list[EvalQuestion] = Field(default_factory=list)
+    retrieval_results: list[RetrievalResult] = Field(default_factory=list)
     diagnoses: list[Diagnosis] = Field(default_factory=list)
     metrics: dict[str, Any] = Field(default_factory=dict)
     recommendations: list[str] = Field(default_factory=list)
-

@@ -11,11 +11,11 @@
 
 ## Later
 
-- `rank-bm25` for BM25 retrieval
 - `pypdf` or PyMuPDF for PDF extraction
 - `sentence-transformers` for optional dense retrieval
 - Jinja2 for HTML reports
 - LiteLLM and Ollama support for optional judging
 
-Basic usage must not require cloud APIs, LangChain, LlamaIndex, or dense model downloads.
+BM25 is currently implemented locally to keep the first CLI dependency-light.
 
+Basic usage must not require cloud APIs, LangChain, LlamaIndex, or dense model downloads.
