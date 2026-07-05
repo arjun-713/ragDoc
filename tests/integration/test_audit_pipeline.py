@@ -21,6 +21,19 @@ def test_audit_pipeline_runs_end_to_end_on_fixture_docs() -> None:
     assert report.recommendations
 
 
+def test_audit_pipeline_includes_actual_rag_run_metrics() -> None:
+    report = run_audit(
+        AuditConfig(
+            docs_path=Path("tests/fixtures/docs"),
+            questions_path=Path("tests/fixtures/questions.json"),
+            runs_path=Path("tests/fixtures/runs.json"),
+        )
+    )
+
+    assert report.metrics["rag_runs"]["actual_hit_at_5"] == 1
+    assert any(result.retriever_name == "external" for result in report.retrieval_results)
+
+
 def test_audit_pipeline_rejects_invalid_questions_json(tmp_path) -> None:
     questions_path = tmp_path / "questions.json"
     questions_path.write_text("{bad json", encoding="utf-8")

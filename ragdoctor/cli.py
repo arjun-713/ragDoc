@@ -44,6 +44,16 @@ def audit(
             help="Path to ragdoctor.yml.",
         ),
     ] = None,
+    runs: Annotated[
+        Path | None,
+        typer.Option(
+            "--runs",
+            "-r",
+            dir_okay=False,
+            readable=True,
+            help="Path to actual RAG run JSON.",
+        ),
+    ] = None,
     output: Annotated[
         Path | None,
         typer.Option(
@@ -67,6 +77,7 @@ def audit(
         docs_path,
         questions,
         config,
+        runs,
         chunk_size,
         chunk_overlap,
     )
@@ -132,6 +143,7 @@ def _build_audit_config_or_exit(
     docs_path: Path | None,
     questions_path: Path | None,
     config_path: Path | None,
+    runs_path: Path | None,
     chunk_size: int | None,
     chunk_overlap: int | None,
 ) -> tuple[AuditConfig, Path | None]:
@@ -140,6 +152,7 @@ def _build_audit_config_or_exit(
             docs_path=docs_path,
             questions_path=questions_path,
             config_path=config_path,
+            runs_path=runs_path,
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
         )

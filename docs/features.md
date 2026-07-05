@@ -31,6 +31,8 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - retrieval miss and version drift diagnosis
 - JSON report output
 - docs-only inspection with `inspect-docs`
+- project config with `ragdoctor.yml`
+- actual RAG run analysis with `--runs`
 
 ## Next Milestones
 

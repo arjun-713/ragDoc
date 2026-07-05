@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 class AuditConfig(BaseModel):
     docs_path: Path
     questions_path: Path
+    runs_path: Path | None = None
     chunk_size: int = 800
     chunk_overlap: int = 100
 
@@ -51,6 +52,22 @@ class RetrievalResult(BaseModel):
     score: float
     chunk_text: str
     metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class RetrievedContext(BaseModel):
+    text: str
+    chunk_id: str | None = None
+    source: str | None = None
+    rank: int | None = None
+    score: float | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class RagRun(BaseModel):
+    question_id: str
+    answer: str | None = None
+    retrieved_context: list[RetrievedContext] = Field(default_factory=list)
+    citations: list[str] = Field(default_factory=list)
 
 
 class AuditReport(BaseModel):

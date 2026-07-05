@@ -6,6 +6,7 @@ from ragdoctor.core.analyzer import analyze_documents, summarize_issue_counts
 from ragdoctor.core.models import AuditConfig, AuditReport, EvalQuestion
 from ragdoctor.loaders import load_documents
 from ragdoctor.retrieval.analyzer import analyze_retrieval
+from ragdoctor.retrieval.runs import analyze_rag_runs, load_rag_runs
 
 
 def run_audit(config: AuditConfig) -> AuditReport:
@@ -17,24 +18,28 @@ def run_audit(config: AuditConfig) -> AuditReport:
     chunk_metrics = analyze_chunks(chunks)
     chunk_diagnoses = diagnose_chunks(chunk_metrics)
     retrieval_metrics, retrieval_diagnoses, retrieval_results = analyze_retrieval(questions, chunks)
-    diagnoses = document_diagnoses + chunk_diagnoses + retrieval_diagnoses
+    rag_run_metrics, rag_run_diagnoses, rag_run_results = _analyze_optional_runs(config, questions)
+    diagnoses = document_diagnoses + chunk_diagnoses + retrieval_diagnoses + rag_run_diagnoses
 
     score = _score_from_diagnoses(diagnoses)
     recommendations = _recommend_from_diagnoses(diagnoses)
+    metrics = {
+        "documents": document_metrics,
+        "chunks": chunk_metrics,
+        "retrieval": retrieval_metrics,
+        "issue_counts": summarize_issue_counts(diagnoses),
+    }
+    if rag_run_metrics:
+        metrics["rag_runs"] = rag_run_metrics
 
     return AuditReport(
         overall_score=score,
         documents=documents,
         chunks=chunks,
         questions=questions,
-        retrieval_results=retrieval_results,
+        retrieval_results=retrieval_results + rag_run_results,
         diagnoses=diagnoses,
-        metrics={
-            "documents": document_metrics,
-            "chunks": chunk_metrics,
-            "retrieval": retrieval_metrics,
-            "issue_counts": summarize_issue_counts(diagnoses),
-        },
+        metrics=metrics,
         recommendations=recommendations,
     )
 
@@ -70,6 +75,16 @@ def _load_questions(config: AuditConfig) -> list[EvalQuestion]:
     if not isinstance(raw_questions, list):
         raise ValueError("questions file must contain a JSON list")
     return [EvalQuestion.model_validate(question) for question in raw_questions]
+
+
+def _analyze_optional_runs(
+    config: AuditConfig,
+    questions: list[EvalQuestion],
+) -> tuple[dict, list, list]:
+    if config.runs_path is None:
+        return {}, [], []
+    runs = load_rag_runs(config.runs_path)
+    return analyze_rag_runs(questions, runs)
 
 
 def _score_from_diagnoses(diagnoses: list) -> float:

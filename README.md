@@ -38,6 +38,49 @@ Inspect document and chunk quality before you have eval questions:
 ragdoctor inspect-docs tests/fixtures/docs
 ```
 
+Use a project config:
+
+```bash
+ragdoctor audit --config ragdoctor.yml
+```
+
+Example `ragdoctor.yml`:
+
+```yaml
+docs_path: ./docs
+questions_path: ./questions.json
+runs_path: ./runs.json
+chunk_size: 800
+chunk_overlap: 100
+```
+
+Pass actual RAG app output:
+
+```bash
+ragdoctor audit ./docs --questions questions.json --runs runs.json
+```
+
+Example `runs.json`:
+
+```json
+[
+  {
+    "question_id": "q1",
+    "answer": "Customers can request a refund within 7 days.",
+    "retrieved_context": [
+      {
+        "chunk_id": "refund_policy.md#0",
+        "source": "refund_policy.md",
+        "rank": 1,
+        "score": 0.95,
+        "text": "Customers may request a refund within 7 days of purchase."
+      }
+    ],
+    "citations": ["refund_policy.md"]
+  }
+]
+```
+
 Or run through Python:
 
 ```bash

@@ -24,6 +24,7 @@ def _render_report(
     document_metrics = report.metrics.get("documents", {})
     chunk_metrics = report.metrics.get("chunks", {})
     retrieval_metrics = report.metrics.get("retrieval", {})
+    rag_run_metrics = report.metrics.get("rag_runs", {})
 
     console.print(Panel.fit(f"[bold]{title}[/bold]", border_style="cyan"))
     console.print(f"[bold]Overall health:[/bold] {report.overall_score}/100")
@@ -40,6 +41,8 @@ def _render_report(
     _print_metrics_table(console, "Chunk quality", chunk_metrics)
     if include_retrieval:
         _print_metrics_table(console, "Retrieval", retrieval_metrics)
+    if rag_run_metrics:
+        _print_metrics_table(console, "RAG run", rag_run_metrics)
 
     console.print("[bold]Diagnoses[/bold]")
     if report.diagnoses:

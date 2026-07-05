@@ -58,6 +58,7 @@ def test_audit_command_reads_config_file() -> None:
     assert result.exit_code == 0
     assert "RAGDoctor Report" in result.output
     assert "hit_at_5" in result.output
+    assert "RAG run" in result.output
 
 
 def test_audit_command_allows_cli_paths_to_override_config(tmp_path) -> None:
@@ -86,6 +87,26 @@ def test_audit_command_allows_cli_paths_to_override_config(tmp_path) -> None:
 
     assert result.exit_code == 0
     assert "RAGDoctor Report" in result.output
+
+
+def test_audit_command_reads_runs_file() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(
+        app,
+        [
+            "audit",
+            "tests/fixtures/docs",
+            "--questions",
+            "tests/fixtures/questions.json",
+            "--runs",
+            "tests/fixtures/runs.json",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "RAG run" in result.output
+    assert "actual_hit_at_5" in result.output
 
 
 def test_audit_command_handles_missing_docs_path() -> None:

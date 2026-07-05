@@ -1,0 +1,17 @@
+[
+  {
+    "question_id": "q1",
+    "answer": "Customers can request a refund within 7 days.",
+    "retrieved_context": [
+      {
+        "chunk_id": "refund_policy.md#0",
+        "source": "refund_policy.md",
+        "rank": 1,
+        "score": 0.95,
+        "text": "Customers may request a refund within 7 days of purchase."
+      }
+    ],
+    "citations": ["refund_policy.md"]
+  }
+]
+

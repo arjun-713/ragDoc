@@ -27,4 +27,4 @@ ragdoctor/
   reports/
 ```
 
-The current scaffold implements loading, simple chunking, document/chunk analysis, local BM25 retrieval, expected evidence matching, and terminal reporting.
+The current scaffold implements loading, simple chunking, document/chunk analysis, local BM25 retrieval, expected evidence matching, project config files, actual RAG run comparison, and terminal/JSON reporting.
