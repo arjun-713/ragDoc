@@ -1,21 +1,61 @@
 # Stack
 
-## Required
+RAGDoctor uses a deliberately small Python stack.
+
+## Runtime
 
 - Python 3.11+
-- Typer for CLI
-- Rich for terminal output
+- Typer for the CLI
+- Rich for terminal reports
 - Pydantic for data models
-- pytest for tests
-- ruff for linting
-- pypdf for basic PDF extraction
+- pypdf for basic PDF text extraction
 
-## Later
+## Development
 
-- `sentence-transformers` for optional dense retrieval
-- Jinja2 for HTML reports
-- LiteLLM and Ollama support for optional judging
+- pytest
+- pytest-cov
+- coverage
+- Ruff
+- mypy
+- reportlab for generated PDF test fixtures
 
-BM25 is currently implemented locally to keep the first CLI dependency-light.
+## Quality Gate
 
-Basic usage must not require cloud APIs, LangChain, LlamaIndex, or dense model downloads.
+Run:
+
+```bash
+make check
+```
+
+This executes:
+
+```bash
+ruff check .
+ruff format .
+mypy ragdoctor
+pytest --cov=ragdoctor
+```
+
+Coverage is set to 100%.
+
+## Intentional Non-Dependencies
+
+Basic usage does not require:
+
+- OpenAI
+- Anthropic
+- LangChain
+- LlamaIndex
+- vector databases
+- embedding model downloads
+- local LLM runtimes
+
+## Future Dependencies
+
+These should be added only when the product case is clear:
+
+- `sentence-transformers` for optional dense retrieval comparison
+- Jinja2 for HTML report generation
+- LiteLLM or Ollama for optional AI judging
+
+Dependency rule: if a dependency does not improve diagnosis quality, do not add it.

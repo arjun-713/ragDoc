@@ -1,46 +1,122 @@
-# Features and Milestones
+# Features
 
-## v0.1 Skeleton
+This document tracks what RAGDoctor can do today and what should come next.
 
-- Typer CLI
-- document loading
-- simple chunking
-- chunk analysis
-- terminal report
+## Commands
 
-Acceptance:
+### `inspect-docs`
 
 ```bash
-ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
+ragdoctor inspect-docs ./docs
 ```
+
+Analyzes documents and chunks without requiring eval questions.
+
+Checks:
+
+- document loading
+- text extraction
+- source metadata
+- page metadata for PDFs
+- chunk size distribution
+- duplicate chunks
+- likely bad chunk boundaries
+
+### `audit`
+
+```bash
+ragdoctor audit ./docs --questions questions.json
+```
+
+Runs the full deterministic audit.
+
+Checks:
+
+- document quality
+- chunk quality
+- expected evidence location
+- local BM25 retrieval
+- hit@k
+- MRR
+- retrieval misses
+- version drift
+
+### `audit --runs`
+
+```bash
+ragdoctor audit ./docs --questions questions.json --runs runs.json
+```
+
+Compares real RAG application output against expected evidence.
+
+Checks:
+
+- actual retrieval hit@5
+- actual MRR
+- actual retrieval misses
+- low retrieval depth
+- generation with no retrieved context
+- citation mismatch
+
+## Supported Inputs
+
+Documents:
+
+- `.txt`
+- `.md`
+- `.pdf`
+
+Config:
+
+- `ragdoctor.yml`
+
+Reports:
+
+- Rich terminal report
+- JSON report
 
 ## Implemented Deterministic Checks
 
-- empty documents
+Document checks:
+
+- empty extracted text
 - very short documents
 - duplicate documents
-- noisy extraction signal
-- document metadata coverage
-- chunk size statistics
+- noisy OCR/extraction signal
+- metadata coverage
+- affected file/page names in diagnosis evidence
+
+Chunk checks:
+
+- chunk count
+- average, median, and p95 chunk size
+- chunks that are too small
+- chunks that are too large
 - duplicate chunks
 - chunk metadata coverage
-- likely mid-sentence chunk boundaries
-- BM25 retrieval scoring
-- expected evidence location
-- hit@k and MRR
-- retrieval miss and version drift diagnosis
-- JSON report output
-- docs-only inspection with `inspect-docs`
-- project config with `ragdoctor.yml`
-- actual RAG run analysis with `--runs`
-- PDF loading with `source_file`, `page_number`, and `suffix` metadata
-- diagnosis evidence that names affected files/pages
+- likely mid-sentence starts and endings
 
-## Next Milestones
+Retrieval checks:
 
-1. Heading-aware chunking
-2. Dense retrieval comparison
-3. Optional AI judge
+- local BM25 scoring
+- expected evidence found in corpus
+- expected evidence rank
+- hit@5
+- MRR
+- retrieval miss
+- low retrieval depth
+- version drift
+
+Actual run checks:
+
+- app-provided retrieved contexts
+- app-provided answers
+- app-provided citations
+- actual hit@5
+- actual MRR
+- actual retrieval miss
+- citation mismatch
+- answer with empty retrieved context
 
 ## Failure Types
 
@@ -59,3 +135,14 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - `CITATION_MISMATCH`
 - `VERSION_DRIFT`
 - `UNKNOWN`
+
+## Next Milestones
+
+1. Heading-aware Markdown chunking
+2. Parent/child chunk metadata
+3. Dense retrieval comparison
+4. Reranking simulation
+5. Optional AI judge for semantic answer support
+
+Do not build the AI judge before the deterministic retrieval and chunking tools
+are strong enough to explain common failures without model calls.
