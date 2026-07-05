@@ -1,11 +1,11 @@
 {
     "schema_version": 1,
-    "commit": "95603a5516d8c6b57e784773be3e3e62d68e8a1b",
-    "indexed_at": "2026-07-04T16:37:46Z",
+    "commit": "ac8412c5f92838af274d503835b516ba9423f26a",
+    "indexed_at": "2026-07-05T05:54:32Z",
     "project": "home-arjun-Captain-Web-Projects-ragDoctor",
-    "nodes": 232,
-    "edges": 661,
-    "original_size": 1900544,
-    "compressed_size": 69726,
+    "nodes": 375,
+    "edges": 1069,
+    "original_size": 2621440,
+    "compressed_size": 311428,
     "compression_level": 3
 }
