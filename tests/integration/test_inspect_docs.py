@@ -58,6 +58,25 @@ def test_inspect_docs_command_writes_json_report(tmp_path) -> None:
     assert '"retrieval"' not in payload
 
 
+def test_inspect_docs_command_reads_config_file() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["inspect-docs", "--config", "tests/fixtures/ragdoctor.yml"])
+
+    assert result.exit_code == 0
+    assert "RAGDoctor Document Inspection" in result.output
+    assert "Retrieval" not in result.output
+
+
+def test_inspect_docs_command_requires_docs_without_config() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["inspect-docs"])
+
+    assert result.exit_code != 0
+    assert "docs_path is required" in result.output
+
+
 def test_inspect_docs_command_handles_missing_docs_path() -> None:
     runner = CliRunner()
 

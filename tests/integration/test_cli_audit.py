@@ -50,6 +50,44 @@ def test_audit_command_writes_json_report(tmp_path) -> None:
     assert '"overall_score"' in output_path.read_text(encoding="utf-8")
 
 
+def test_audit_command_reads_config_file() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["audit", "--config", "tests/fixtures/ragdoctor.yml"])
+
+    assert result.exit_code == 0
+    assert "RAGDoctor Report" in result.output
+    assert "hit_at_5" in result.output
+
+
+def test_audit_command_allows_cli_paths_to_override_config(tmp_path) -> None:
+    runner = CliRunner()
+    config_path = tmp_path / "ragdoctor.yml"
+    config_path.write_text(
+        "docs_path: missing-docs\nquestions_path: missing-questions.json\n",
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "audit",
+            "tests/fixtures/docs",
+            "--questions",
+            "tests/fixtures/questions.json",
+            "--config",
+            str(config_path),
+            "--chunk-size",
+            "120",
+            "--chunk-overlap",
+            "20",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "RAGDoctor Report" in result.output
+
+
 def test_audit_command_handles_missing_docs_path() -> None:
     runner = CliRunner()
 
@@ -83,6 +121,15 @@ def test_audit_command_handles_invalid_questions_json(tmp_path) -> None:
     )
 
     assert result.exit_code != 0
+
+
+def test_audit_command_requires_docs_and_questions_without_config() -> None:
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["audit"])
+
+    assert result.exit_code != 0
+    assert "docs_path is required" in result.output
 
 
 def test_cli_module_main_callback_is_registered() -> None:

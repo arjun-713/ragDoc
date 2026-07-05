@@ -1,0 +1,5 @@
+docs_path: docs
+questions_path: questions.json
+chunk_size: 120
+chunk_overlap: 20
+
