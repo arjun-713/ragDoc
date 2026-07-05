@@ -21,6 +21,7 @@ def test_text_and_markdown_loaders_attach_source_metadata(tmp_path) -> None:
         "notes.txt",
         "policy.md",
     }
+    assert {document.metadata["suffix"] for document in documents} == {".txt", ".md"}
 
 
 def test_individual_loaders_and_protocol_import() -> None:

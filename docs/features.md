@@ -33,13 +33,14 @@ ragdoctor audit tests/fixtures/docs --questions tests/fixtures/questions.json
 - docs-only inspection with `inspect-docs`
 - project config with `ragdoctor.yml`
 - actual RAG run analysis with `--runs`
+- PDF loading with `source_file`, `page_number`, and `suffix` metadata
+- diagnosis evidence that names affected files/pages
 
 ## Next Milestones
 
-1. PDF loading
-2. Heading-aware chunking
-3. Dense retrieval comparison
-4. Optional AI judge
+1. Heading-aware chunking
+2. Dense retrieval comparison
+3. Optional AI judge
 
 ## Failure Types
 

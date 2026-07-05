@@ -8,10 +8,10 @@
 - Pydantic for data models
 - pytest for tests
 - ruff for linting
+- pypdf for basic PDF extraction
 
 ## Later
 
-- `pypdf` or PyMuPDF for PDF extraction
 - `sentence-transformers` for optional dense retrieval
 - Jinja2 for HTML reports
 - LiteLLM and Ollama support for optional judging

@@ -17,7 +17,10 @@ def analyze_documents(documents: list[Document]) -> tuple[dict[str, float | int]
             Diagnosis(
                 issue_type="DOCUMENT_EXTRACTION_FAILURE",
                 severity="high",
-                evidence=[f"{len(empty_documents)} document(s) have no extracted text."],
+                evidence=[
+                    f"{len(empty_documents)} document(s) have no extracted text.",
+                    f"Affected: {_format_document_list(empty_documents)}",
+                ],
                 recommendation="Check document parsing before tuning retrieval.",
             )
         )
@@ -34,31 +37,41 @@ def analyze_documents(documents: list[Document]) -> tuple[dict[str, float | int]
                 severity="medium",
                 evidence=[
                     f"{len(short_documents)} document(s) are shorter than "
-                    f"{MIN_USEFUL_DOCUMENT_CHARS} characters."
+                    f"{MIN_USEFUL_DOCUMENT_CHARS} characters.",
+                    f"Affected: {_format_document_list(short_documents)}",
                 ],
                 recommendation="Verify extraction quality for very short documents.",
             )
         )
 
     if metrics["duplicate_document_ratio"] > 0:
+        duplicate_documents = _duplicate_documents(documents)
         diagnoses.append(
             Diagnosis(
                 issue_type="DOCUMENT_EXTRACTION_FAILURE",
                 severity="medium",
                 evidence=[
-                    f"Duplicate document ratio is {metrics['duplicate_document_ratio']:.1%}."
+                    f"Duplicate document ratio is {metrics['duplicate_document_ratio']:.1%}.",
+                    f"Affected: {_format_document_list(duplicate_documents)}",
                 ],
                 recommendation="Remove duplicate documents before chunking and indexing.",
             )
         )
 
     if metrics["noisy_document_count"] > 0:
+        noisy_documents = [
+            document for document in documents if _symbol_ratio(document.text) > NOISY_SYMBOL_RATIO
+        ]
         diagnoses.append(
             Diagnosis(
                 issue_type="DOCUMENT_EXTRACTION_FAILURE",
                 severity="high",
                 evidence=[
-                    f"{metrics['noisy_document_count']} document(s) have a high symbol/noise ratio."
+                    (
+                        f"{metrics['noisy_document_count']} document(s) have a high "
+                        "symbol/noise ratio."
+                    ),
+                    f"Affected: {_format_document_list(noisy_documents)}",
                 ],
                 recommendation="Improve PDF/OCR extraction before evaluating retrieval.",
             )
@@ -130,3 +143,30 @@ def _symbol_ratio(text: str) -> float:
 
 def _normalize(text: str) -> str:
     return " ".join(text.lower().split())
+
+
+def _duplicate_documents(documents: list[Document]) -> list[Document]:
+    seen: dict[str, Document] = {}
+    duplicates: list[Document] = []
+    for document in documents:
+        normalized = _normalize(document.text)
+        if normalized in seen:
+            duplicates.extend([seen[normalized], document])
+        else:
+            seen[normalized] = document
+    return duplicates
+
+
+def _format_document_list(documents: list[Document], limit: int = 5) -> str:
+    labels = [_document_label(document) for document in documents[:limit]]
+    if len(documents) > limit:
+        labels.append(f"+{len(documents) - limit} more")
+    return ", ".join(labels)
+
+
+def _document_label(document: Document) -> str:
+    source_file = document.metadata.get("source_file") or document.path
+    page_number = document.metadata.get("page_number")
+    if page_number is not None:
+        return f"{source_file}#page={page_number}"
+    return str(source_file)

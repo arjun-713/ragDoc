@@ -13,6 +13,7 @@ ragdoctor audit ./docs --questions eval.json
 The initial scaffold supports:
 
 - loading `.txt` and `.md` documents
+- loading `.pdf` documents with page metadata
 - simple deterministic chunking
 - document and chunk quality analysis
 - local BM25 retrieval benchmarking
@@ -37,6 +38,12 @@ Inspect document and chunk quality before you have eval questions:
 ```bash
 ragdoctor inspect-docs tests/fixtures/docs
 ```
+
+PDF pages are loaded as page-level documents. Chunks preserve:
+
+- `source_file`
+- `page_number`
+- `suffix`
 
 Use a project config:
 
